@@ -69,13 +69,11 @@ public abstract class CommonContainerProperties {
     /**
      * Files/directories that should be copied to the container.
      */
-    @Valid
-    private List<CopyFileProperties> filesToInclude = new ArrayList<>();
+    private List<@Valid CopyFileProperties> filesToInclude = new ArrayList<>();
     /**
      * Files/directories that should be mounted as container volumes.
      */
-    @Valid
-    private List<MountVolume> mountVolumes = new ArrayList<>();
+    private List<@Valid MountVolume> mountVolumes = new ArrayList<>();
 
     private List<Integer> additionalPorts = new ArrayList<>();
 
@@ -143,8 +141,7 @@ public abstract class CommonContainerProperties {
         /**
          * A list of container directories which should be replaced by tmpfs mounts, and their corresponding mount options.
          */
-        @Valid
-        List<TmpFsMount> mounts = new ArrayList<>();
+        List<@Valid TmpFsMount> mounts = new ArrayList<>();
 
         @AllArgsConstructor
         @NoArgsConstructor
