@@ -20,8 +20,11 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.Container;
+
+import java.time.Duration;
 
 import static io.temporal.api.enums.v1.EventType.EVENT_TYPE_WORKFLOW_EXECUTION_STARTED;
 import static java.util.UUID.randomUUID;
@@ -63,9 +66,26 @@ class EmbeddedTemporalBootstrapConfigurationTest {
         @Test
         void workflowExecutionStarts(
                 @Autowired WorkflowClient serverClient,
-                @Autowired WebTestClient uiClient) {
+                @Autowired WebTestClient uiClient) throws Exception {
 
             String workflowId = startWorkflow(serverClient);
+
+            // The dev server UI starts answering its API a bit after its ports accept
+            // connections (it returns 503 until the backend is ready). With no bootstrap
+            // context in between, this test can reach the UI earlier than it used to.
+            var exchangeResult = uiClient.get()
+                    .uri("/api/v1/namespaces/default/workflows/{workflowId}/history", workflowId)
+                    .exchange()
+                    .returnResult(String.class);
+            long deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+            while (exchangeResult.getStatus() != HttpStatus.OK && System.nanoTime() < deadline) {
+                Thread.sleep(500);
+                exchangeResult = uiClient.get()
+                        .uri("/api/v1/namespaces/default/workflows/{workflowId}/history", workflowId)
+                        .exchange()
+                        .returnResult(String.class);
+            }
+            assertThat(exchangeResult.getStatus()).isEqualTo(HttpStatus.OK);
 
             uiClient.get().uri("/api/v1/namespaces/default/workflows/{workflowId}/history", workflowId)
                     .exchange()

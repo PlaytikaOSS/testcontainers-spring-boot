@@ -1,2 +1,3 @@
 com.playtika.testcontainer.mariadb.EmbeddedMariaDBTestOperationsAutoConfiguration
 com.playtika.testcontainer.mariadb.EmbeddedMariaDBDependenciesAutoConfiguration
+com.playtika.testcontainer.mariadb.EmbeddedMariaDBBootstrapConfiguration

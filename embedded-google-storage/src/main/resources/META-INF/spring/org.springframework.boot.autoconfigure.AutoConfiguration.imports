@@ -1,1 +1,2 @@
 com.playtika.testcontainer.storage.EmbeddedStorageDependenciesAutoConfiguration
+com.playtika.testcontainer.storage.EmbeddedStorageBootstrapConfiguration

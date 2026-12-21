@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.pulsar.enabled` `(true|false, default is true)`
 * `embedded.pulsar.docker-image` `(default is 'apachepulsar/pulsar:4.2.5')`

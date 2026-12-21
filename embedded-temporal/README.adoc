@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.temporal.enabled` `(true|false, default is true)`
 * `embedded.temporal.reuseContainer` `(true|false, default is false)`

@@ -15,7 +15,7 @@ ToxiProxy is a great tool for simulating network conditions, meaning that you ca
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.aerospike.enabled` `(true|false, default is 'true')`
 * `embedded.aerospike.reuseContainer` `(true|false, default is 'false')`
@@ -61,7 +61,7 @@ You can also create client pointed at ToxiProxy TCP proxy:
 . Provide properties:
 +
 --
-.`src/test/resources/bootstrap.properties`
+.`src/test/resources/application.properties`
 [source,properties]
 ----
 embedded.toxiproxy.proxies.aerospike.enabled=true
@@ -128,7 +128,7 @@ https://github.com/aerospike-community/spring-data-aerospike-starters
 
 To configure starter for `spring-data-aerospike` without ToxiProxy provide the following properties:
 
-.`src/test/resources/bootstrap.properties`
+.`src/test/resources/application.properties`
 [source,properties]
 ----
 spring.aerospike.hosts=${embedded.aerospike.host}:${embedded.aerospike.port}
@@ -137,7 +137,7 @@ spring.data.aerospike.namespace=${embedded.aerospike.namespace}
 
 To configure starter for `spring-data-aerospike` *with* ToxiProxy provide the following properties:
 
-.`src/test/resources/bootstrap.properties`
+.`src/test/resources/application.properties`
 [source,properties]
 ----
 embedded.toxiproxy.proxies.aerospike.enabled=true

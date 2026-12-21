@@ -15,7 +15,7 @@ ToxiProxy is a great tool for simulating network conditions, meaning that you ca
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.victoriametrics.enabled` `(true|false, default is true)`
 * `embedded.victoriametrics.reuseContainer` `(true|false, default is false)`

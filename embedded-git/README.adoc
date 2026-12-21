@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.git.enabled - true|false, default is true`
 * `embedded.git.pathToRepositories - (required field) path to a folder with git repositories that `
@@ -35,9 +35,9 @@
 
 ==== Example
 
-To auto-configure embedded-git use this configuration in your `bootstrap.yml`:
+To auto-configure embedded-git use this configuration in your `application.yml`:
 
-./src/test/resources/bootstrap.yml
+./src/test/resources/application.yml
 [source,yml]
 ----
 embedded:

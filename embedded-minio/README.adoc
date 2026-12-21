@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 * `embedded.minio.enabled` `(true|false, default is true)`
 * `embedded.minio.reuseContainer` `(true|false, default is false)`
 * `embedded.minio.dockerImage` `(default is 'ghcr.io/coollabsio/minio:RELEASE.2025-04-22T22-12-26Z')`

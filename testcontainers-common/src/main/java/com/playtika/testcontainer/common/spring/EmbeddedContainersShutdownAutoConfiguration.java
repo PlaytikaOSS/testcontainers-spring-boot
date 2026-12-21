@@ -32,10 +32,11 @@ public class EmbeddedContainersShutdownAutoConfiguration {
                                        @Autowired(required = false) GenericContainer[] allContainers,
                                        TestcontainersProperties testcontainersProperties,
                                        ContainerStartupCoordinator startupCoordinator) {
-        //Docker presence marker is not available == no spring cloud
+        //Docker presence marker is not available == DockerPresenceBootstrapConfiguration was excluded
         if (dockerAvailable == null)
             throw new NoDockerPresenceMarkerException("No docker presence marker available. " +
-                    "Did you add spring cloud starter into classpath?");
+                    "Make sure testcontainers-common is on the test classpath and " +
+                    "DockerPresenceBootstrapConfiguration is not excluded from auto-configuration.");
 
         // every GenericContainer bean above is already resolved at this point, so any container
         // start scheduled via ContainerStartupCoordinator is guaranteed to be pending here

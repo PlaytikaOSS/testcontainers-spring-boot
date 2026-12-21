@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.influxdb.enabled` `(true|false, default is true)`
 * `embedded.influxdb.reuseContainer` `(true|false, default is false)`

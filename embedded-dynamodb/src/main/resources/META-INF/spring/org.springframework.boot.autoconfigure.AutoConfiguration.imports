@@ -1,1 +1,2 @@
 com.playtika.testcontainer.dynamodb.EmbeddedDynamoDBDependenciesAutoConfiguration
+com.playtika.testcontainer.dynamodb.EmbeddedDynamoDBBootstrapConfiguration

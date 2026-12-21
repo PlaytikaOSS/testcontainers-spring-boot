@@ -15,7 +15,7 @@ ToxiProxy is a great tool for simulating network conditions, meaning that you ca
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 * `embedded.kafka.enabled` `(true|false, default is true)`
 * `embedded.kafka.topicsToCreate` `(comma separated list of topic names, default is empty)`
 * `embedded.kafka.secureTopics` (subset of `embedded.kafka.topicsToCreate` that should be secured with ACLs)
@@ -67,7 +67,7 @@ By default, to your projects `target` folder. You can configure binding using pr
 
 Note that only `SASL_PLAINTEXT` protocol supported, meaning TLS is not used.
 
-.`embedded-kafka` configuration (via `bootstrap.properties`)
+.`embedded-kafka` configuration (via `application.properties`)
 [source,properties]
 ----
 embedded.kafka.topicsToCreate=nonSecureTopic,secureTopic

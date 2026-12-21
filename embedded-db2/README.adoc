@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.db2.enabled` `(true|false, default is true)`
 * `embedded.db2.reuseContainer` `(true|false, default is false)`

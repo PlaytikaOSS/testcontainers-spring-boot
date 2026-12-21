@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.yaml`)
+==== Consumes (via `application.yaml`)
 
 * `embedded.google.pubsub.enabled` `(true|false, default is true)`
 * `embedded.google.pubsub.reuseContainer` `(true|false, default is false)`
@@ -30,7 +30,7 @@ Google cloud sdk docker image does not support ARM
 
 * Topics and subscriptions:
 +
-./src/test/resources/bootstrap.yaml
+./src/test/resources/application.yaml
 [source,yaml]
 ----
 embedded.google.pubsub:

@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.solr.enabled` `(true|false, default is true)`
 * `embedded.solr.reuseContainer` `(true|false, default is false)`

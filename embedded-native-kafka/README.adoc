@@ -17,7 +17,7 @@ WARNING: Do not try to use both embedded-kafka and embedded-native-kafka!
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 * `embedded.kafka.enabled` `(true|false, default is true)`
 * `embedded.kafka.topicsToCreate` `(comma separated list of topic names, default is empty)`
 * `embedded.kafka.dockerImage` `(default is set to 'apache/kafka-native:4.4.0')`
@@ -92,7 +92,7 @@ class NativeKafkaWithToxiproxyTest {
 
 ==== Example configuration
 
-.`embedded-native-kafka` configuration (via `bootstrap.properties`)
+.`embedded-native-kafka` configuration (via `application.properties`)
 [source,properties]
 ----
 embedded.kafka.topicsToCreate=topic1,topic2

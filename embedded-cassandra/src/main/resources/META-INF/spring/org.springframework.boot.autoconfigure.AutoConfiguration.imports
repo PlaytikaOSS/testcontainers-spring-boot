@@ -1,1 +1,2 @@
 com.playtika.testcontainer.cassandra.EmbeddedCassandraDependenciesAutoConfiguration
+com.playtika.testcontainer.cassandra.EmbeddedCassandraBootstrapConfiguration
