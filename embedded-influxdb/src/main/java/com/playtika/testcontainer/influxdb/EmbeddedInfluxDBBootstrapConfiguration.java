@@ -9,12 +9,12 @@ import com.playtika.testcontainer.toxiproxy.condition.ConditionalOnToxiProxyEnab
 import eu.rekawek.toxiproxy.ToxiproxyClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.containers.InfluxDBContainer;
@@ -31,7 +31,7 @@ import static com.playtika.testcontainer.influxdb.InfluxDBProperties.EMBEDDED_IN
 import static org.testcontainers.containers.InfluxDBContainer.INFLUXDB_PORT;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @ConditionalOnExpression("${embedded.containers.enabled:true}")
 @AutoConfigureAfter(DockerPresenceBootstrapConfiguration.class)
 @ConditionalOnProperty(name = "embedded.influxdb.enabled", matchIfMissing = true)
@@ -51,7 +51,7 @@ public class EmbeddedInfluxDBBootstrapConfiguration {
                 toxiproxyClient,
                 toxiproxyContainer,
                 influxdb,
-                properties.getPort(),
+                environment.getProperty("embedded.influxdb.internalPort", Integer.class, properties.getPort()),
                 "influxdb");
 
         ToxiproxyHelper.registerProxyEnvironment(proxy, "embedded.influxdb", "embeddedInfluxDBToxiproxyInfo", environment);
@@ -109,6 +109,14 @@ public class EmbeddedInfluxDBBootstrapConfiguration {
 
         MapPropertySource propertySource = new MapPropertySource("embeddedInfluxDBInfo", map);
         environment.getPropertySources().addFirst(propertySource);
+
+        // Reflect the mapped connection details back into the properties bean, matching
+        // the observable behaviour under the former bootstrap context (where this bean
+        // was bound after registration). Consumers autowiring InfluxDBProperties and
+        // reading getHost()/getPort() expect the mapped values; internal port remains
+        // available as embedded.influxdb.internalPort.
+        properties.setHost(host);
+        properties.setPort(mappedPort);
     }
 
     private WaitAllStrategy getInfluxWaitStrategy(String user, String password) {

@@ -9,12 +9,12 @@ import com.playtika.testcontainer.toxiproxy.condition.ConditionalOnToxiProxyEnab
 import eu.rekawek.toxiproxy.ToxiproxyClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
@@ -32,7 +32,7 @@ import static org.springframework.core.Ordered.HIGHEST_PRECEDENCE;
 
 @Slf4j
 @Order(HIGHEST_PRECEDENCE)
-@Configuration
+@AutoConfiguration
 @ConditionalOnExpression("${embedded.containers.enabled:true}")
 @AutoConfigureAfter(DockerPresenceBootstrapConfiguration.class)
 @ConditionalOnProperty(name = "embedded.vault.enabled", havingValue = "true", matchIfMissing = true)
@@ -112,6 +112,15 @@ public class EmbeddedVaultBootstrapConfiguration {
 
         MapPropertySource propertySource = new MapPropertySource("embeddedVaultInfo", map);
         environment.getPropertySources().addFirst(propertySource);
+
+        // Previously, secrets became environment properties via Spring Cloud Vault's
+        // bootstrap-phase VaultPropertySourceLocator. Without bootstrap, expose the
+        // configured KV secrets directly so placeholders like ${secret_one} keep working.
+        if (!properties.getSecrets().isEmpty()) {
+            MapPropertySource secretsPropertySource = new MapPropertySource(
+                    "embeddedVaultSecrets", new LinkedHashMap<>(properties.getSecrets()));
+            environment.getPropertySources().addFirst(secretsPropertySource);
+        }
     }
 
 

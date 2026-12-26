@@ -15,6 +15,7 @@
     <artifactId>embedded-mockserver</artifactId>
 
     <properties>
+        <!-- Must match the server docker image version (mockserver/mockserver major.minor) -->
         <mockserver-client-java.version>7.5.0</mockserver-client-java.version>
     </properties>
 

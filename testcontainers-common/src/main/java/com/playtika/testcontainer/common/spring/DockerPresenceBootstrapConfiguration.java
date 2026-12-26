@@ -1,15 +1,15 @@
 package com.playtika.testcontainer.common.spring;
 
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 
-@Configuration
+@AutoConfiguration
 @AutoConfigureOrder(value = Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(prefix = "embedded.containers", name = "enabled", matchIfMissing = true)
 public class DockerPresenceBootstrapConfiguration {

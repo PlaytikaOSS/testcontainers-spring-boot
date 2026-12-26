@@ -9,12 +9,12 @@ import com.playtika.testcontainer.toxiproxy.condition.ConditionalOnToxiProxyEnab
 import eu.rekawek.toxiproxy.ToxiproxyClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.azure.AzuriteContainer;
@@ -34,7 +34,7 @@ import static com.playtika.testcontainer.azurite.AzuriteProperties.DEFAULT_KEY_C
 import static com.playtika.testcontainer.common.utils.ContainerUtils.configureCommons;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @ConditionalOnExpression("${embedded.containers.enabled:true}")
 @AutoConfigureAfter(DockerPresenceBootstrapConfiguration.class)
 @ConditionalOnProperty(name = "embedded.azurite.enabled", matchIfMissing = true)
@@ -42,6 +42,20 @@ import static com.playtika.testcontainer.common.utils.ContainerUtils.configureCo
 public class EmbeddedAzuriteBootstrapConfiguration {
 
     private static final String AZURITE_BLOB_NETWORK_ALIAS = "azurite-blob.testcontainer.docker";
+
+    // Set by EmbeddedAzuriteEnvironmentPostProcessor when it pre-starts the container
+    // before the application context refreshes (see that class for why).
+    private static volatile AzuriteContainer preStartedAzurite;
+
+    static void setPreStartedAzurite(AzuriteContainer container) {
+        preStartedAzurite = container;
+    }
+
+    static AzuriteContainer takePreStartedAzurite() {
+        AzuriteContainer container = preStartedAzurite;
+        preStartedAzurite = null;
+        return container;
+    }
 
     @Bean
     @ConditionalOnToxiProxyEnabled(module = "azurite")
@@ -105,6 +119,22 @@ public class EmbeddedAzuriteBootstrapConfiguration {
                                     AzuriteProperties properties,
                                     Optional<Network> network,
                                     ContainerStartupCoordinator startupCoordinator) {
+        AzuriteContainer preStarted = takePreStartedAzurite();
+        if (preStarted != null) {
+            // Created, started and registered in the environment by
+            // EmbeddedAzuriteEnvironmentPostProcessor before context refresh.
+            return preStarted;
+        }
+
+        AzuriteContainer configuredAzuriteContainer = createAzuriteContainer(properties, network.orElse(null));
+        startupCoordinator.schedule(() -> {
+            ContainerUtils.startAndLogTime(configuredAzuriteContainer, log);
+            registerEnvironment(configuredAzuriteContainer, environment, properties);
+        });
+        return configuredAzuriteContainer;
+    }
+
+    static AzuriteContainer createAzuriteContainer(AzuriteProperties properties, Network network) {
         AzuriteContainer azuriteContainer = new AzuriteContainer(ContainerUtils.getDockerImageName(properties))
                 .withNetworkAliases(AZURITE_BLOB_NETWORK_ALIAS)
                 .withCreateContainerCmdModifier(cmd -> {
@@ -119,17 +149,14 @@ public class EmbeddedAzuriteBootstrapConfiguration {
 
         configureSsl(azuriteContainer, properties);
 
-        network.ifPresent(azuriteContainer::withNetwork);
+        if (network != null) {
+            azuriteContainer.withNetwork(network);
+        }
 
-        AzuriteContainer configuredAzuriteContainer = (AzuriteContainer) configureCommons(azuriteContainer, properties, log);
-        startupCoordinator.schedule(() -> {
-            ContainerUtils.startAndLogTime(configuredAzuriteContainer, log);
-            registerEnvironment(configuredAzuriteContainer, environment, properties);
-        });
-        return configuredAzuriteContainer;
+        return (AzuriteContainer) configureCommons(azuriteContainer, properties, log);
     }
 
-    private void configureSsl(AzuriteContainer azuriteContainer, AzuriteProperties properties) {
+    private static void configureSsl(AzuriteContainer azuriteContainer, AzuriteProperties properties) {
         if (!properties.isHttpsEnabled()) {
             return;
         }
@@ -150,16 +177,16 @@ public class EmbeddedAzuriteBootstrapConfiguration {
         }
     }
 
-    private MountableFile resolveMountableFile(String path) {
+    private static MountableFile resolveMountableFile(String path) {
         if (path.startsWith("classpath:")) {
             return MountableFile.forClasspathResource(path.substring("classpath:".length()));
         }
         return MountableFile.forHostPath(path);
     }
 
-    private void registerEnvironment(AzuriteContainer azurite,
-                                     ConfigurableEnvironment environment,
-                                     AzuriteProperties properties) {
+    static void registerEnvironment(AzuriteContainer azurite,
+                                    ConfigurableEnvironment environment,
+                                    AzuriteProperties properties) {
 
         Integer mappedBlobStoragePort = azurite.getMappedPort(properties.getBlobStoragePort());
         Integer mappedQueueStoragePort = azurite.getMappedPort(properties.getQueueStoragePort());

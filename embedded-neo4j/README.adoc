@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.neo4j.enabled` `(true|false, default is true)`
 * `embedded.neo4j.reuseContainer` `(true|false, default is false)`

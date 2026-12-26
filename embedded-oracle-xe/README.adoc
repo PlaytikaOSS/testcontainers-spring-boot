@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.oracle.enabled` `(true|false, default is true)`
 * `embedded.oracle.reuseContainer` `(true|false, default is false)`

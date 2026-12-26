@@ -1,2 +1,0 @@
-org.springframework.cloud.bootstrap.BootstrapConfiguration=\
-  com.playtika.testcontainer.k3s.EmbeddedK3sBootstrapConfiguration

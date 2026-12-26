@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 * `embedded.azurite.enabled` `(true|false, default is true)`
 * `embedded.azurite.reuseContainer` `(true|false, default is false)`
 * `embedded.azurite.dockerImage` `(default is 'mcr.microsoft.com/azure-storage/azurite:3.38.0')`
@@ -75,7 +75,7 @@ You can then access all beans from `spring-cloud-azure-starter-storage-blob`, i.
 
 To use `DefaultAzureCredential` or any token-based credential, enable HTTPS and OAuth:
 
-./src/test/resources/bootstrap.properties
+./src/test/resources/application.properties
 [source,properties]
 ----
 embedded.azurite.https-enabled=true
@@ -103,7 +103,7 @@ BlobServiceClient blobServiceClient(AzuriteContainer azuriteContainer) throws SS
 
 To provide your own certificate instead of the embedded one:
 
-./src/test/resources/bootstrap.properties
+./src/test/resources/application.properties
 [source,properties]
 ----
 embedded.azurite.https-enabled=true

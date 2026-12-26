@@ -18,7 +18,7 @@ Convenient and simple to use wrapper for ToxiProxy:
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.toxiproxy.enabled` `(true|false, default is 'false')` Enables ToxiProxy container.
 * `embedded.toxiproxy.proxies.{module}.enabled` `(true|false, default is 'false')` Enables ToxiProxy proxy for specific module.
@@ -38,10 +38,10 @@ TIP: See other common container properties in `com.playtika.testcontainer.common
 
 By default ToxiProxy container is disabled. There are two ways to enable it:
 
-. Add `embedded.toxiproxy.enabled=true` to your `src/test/resources/bootstrap.properties`.
+. Add `embedded.toxiproxy.enabled=true` to your `src/test/resources/application.properties`.
 Enables creation of the container with ToxiProxy TCP proxy. Next step is to <<_create_vanilla_proxy>>.
 
-. Add `embedded.toxiproxy.proxies.{module}.enabled` to your `src/test/resources/bootstrap.properties`.
+. Add `embedded.toxiproxy.proxies.{module}.enabled` to your `src/test/resources/application.properties`.
 Enables both creation of the container with ToxiProxy TCP proxy and a proxy to your `{module}`.
 Please check that this module has already built-in support for ToxiProxy, otherwise you will need to create proxy manually.
 For the modules that have built-in proxy creation please refer to the documentation of the module.

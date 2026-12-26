@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.rabbitmq.enabled` `(true|false, default is true)`
 * `embedded.rabbitmq.reuseContainer` `(true|false, default is false)`
@@ -47,7 +47,7 @@
 ===== RabbitMQ Streams
 To enable the RabbitMQ streams plugin and expose port 5552 (the Streams default protocol port) set:
 
-./src/test/resources/bootstrap.properties
+./src/test/resources/application.properties
 ----
 embedded.rabbitmq.enabled-plugins[0]=rabbitmq_stream
 embedded.rabbitmq.additionalPorts[0]=5552

@@ -9,12 +9,12 @@ import com.playtika.testcontainer.toxiproxy.condition.ConditionalOnToxiProxyEnab
 import eu.rekawek.toxiproxy.ToxiproxyClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.containers.Network;
@@ -29,7 +29,7 @@ import static com.playtika.testcontainer.common.utils.ContainerUtils.configureCo
 import static com.playtika.testcontainer.couchbase.CouchbaseProperties.BEAN_NAME_EMBEDDED_COUCHBASE;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @ConditionalOnExpression("${embedded.containers.enabled:true}")
 @AutoConfigureAfter(DockerPresenceBootstrapConfiguration.class)
 @ConditionalOnProperty(name = "embedded.couchbase.enabled", matchIfMissing = true)
@@ -37,7 +37,32 @@ import static com.playtika.testcontainer.couchbase.CouchbaseProperties.BEAN_NAME
 public class EmbeddedCouchbaseBootstrapConfiguration {
 
     private static final String COUCHBASE_NETWORK_ALIAS = "couchbase.testcontainer.docker";
-    private static final int COUCHBASE_INTERNAL_HTTP_PORT = 8091;
+    static final int COUCHBASE_INTERNAL_HTTP_PORT = 8091;
+
+    // Set by EmbeddedCouchbaseEnvironmentPostProcessor when it pre-starts the container
+    // before the application context refreshes (see that class for why).
+    private static volatile CouchbaseContainer preStartedCouchbase;
+    private static volatile ToxiproxyClientProxy preStartedProxy;
+
+    static void setPreStartedCouchbase(CouchbaseContainer container) {
+        preStartedCouchbase = container;
+    }
+
+    static CouchbaseContainer takePreStartedCouchbase() {
+        CouchbaseContainer container = preStartedCouchbase;
+        preStartedCouchbase = null;
+        return container;
+    }
+
+    static void setPreStartedProxy(ToxiproxyClientProxy proxy) {
+        preStartedProxy = proxy;
+    }
+
+    static ToxiproxyClientProxy takePreStartedProxy() {
+        ToxiproxyClientProxy proxy = preStartedProxy;
+        preStartedProxy = null;
+        return proxy;
+    }
 
     @Bean
     @ConditionalOnToxiProxyEnabled(module = "couchbase")
@@ -45,6 +70,10 @@ public class EmbeddedCouchbaseBootstrapConfiguration {
                                                   ToxiproxyContainer toxiproxyContainer,
                                                   @Qualifier(BEAN_NAME_EMBEDDED_COUCHBASE) CouchbaseContainer couchbase,
                                                   ConfigurableEnvironment environment) {
+        ToxiproxyClientProxy preStarted = takePreStartedProxy();
+        if (preStarted != null) {
+            return preStarted;
+        }
         ToxiproxyClientProxy proxy = ToxiproxyHelper.createProxy(
                 toxiproxyClient,
                 toxiproxyContainer,
@@ -62,6 +91,24 @@ public class EmbeddedCouchbaseBootstrapConfiguration {
                                         CouchbaseProperties properties,
                                         Optional<Network> network,
                                         ContainerStartupCoordinator startupCoordinator) {
+        CouchbaseContainer preStarted = takePreStartedCouchbase();
+        if (preStarted != null) {
+            // Created, started and registered in the environment by
+            // EmbeddedCouchbaseEnvironmentPostProcessor before context refresh.
+            return preStarted;
+        }
+
+        CouchbaseContainer configuredCouchbase = createCouchbaseContainer(properties, network.orElse(null));
+
+        startupCoordinator.schedule(() -> {
+            ContainerUtils.startAndLogTime(configuredCouchbase, log);
+            registerCouchbaseEnvironment(configuredCouchbase, environment, properties);
+        });
+
+        return configuredCouchbase;
+    }
+
+    static CouchbaseContainer createCouchbaseContainer(CouchbaseProperties properties, Network network) {
         BucketDefinition bucketDefinition = new BucketDefinition(properties.getBucket())
                 .withPrimaryIndex(true)
                 .withQuota(properties.getBucketRamMb());
@@ -72,20 +119,15 @@ public class EmbeddedCouchbaseBootstrapConfiguration {
                 .withCredentials(properties.getUser(), properties.getPassword())
                 .withNetworkAliases(COUCHBASE_NETWORK_ALIAS);
 
-        network.ifPresent(couchbase::withNetwork);
-        CouchbaseContainer configuredCouchbase = (CouchbaseContainer) configureCommons(couchbase, properties, log);
-
-        startupCoordinator.schedule(() -> {
-            ContainerUtils.startAndLogTime(configuredCouchbase, log);
-            registerCouchbaseEnvironment(configuredCouchbase, environment, properties);
-        });
-
-        return configuredCouchbase;
+        if (network != null) {
+            couchbase.withNetwork(network);
+        }
+        return (CouchbaseContainer) configureCommons(couchbase, properties, log);
     }
 
-    private void registerCouchbaseEnvironment(CouchbaseContainer couchbase,
-                                              ConfigurableEnvironment environment,
-                                              CouchbaseProperties properties) {
+    static void registerCouchbaseEnvironment(CouchbaseContainer couchbase,
+                                             ConfigurableEnvironment environment,
+                                             CouchbaseProperties properties) {
 
         Integer mappedHttpPort = couchbase.getBootstrapHttpDirectPort();
         Integer mappedCarrierPort = couchbase.getBootstrapCarrierDirectPort();

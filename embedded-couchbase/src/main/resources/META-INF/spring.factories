@@ -1,2 +1,2 @@
-org.springframework.cloud.bootstrap.BootstrapConfiguration=\
-com.playtika.testcontainer.couchbase.EmbeddedCouchbaseBootstrapConfiguration
+org.springframework.boot.EnvironmentPostProcessor=\
+com.playtika.testcontainer.couchbase.EmbeddedCouchbaseEnvironmentPostProcessor

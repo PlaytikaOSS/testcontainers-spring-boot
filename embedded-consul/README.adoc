@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumer (via `bootstrap.properties`)
+==== Consumer (via `application.properties`)
 
 * `embedded.consul.enabled` `(true|false, default is 'true')`
 * `embedded.consul.configurationFile` `(path for the consul configuration file to be mounted, relative to the resources folder, default is 'null')`

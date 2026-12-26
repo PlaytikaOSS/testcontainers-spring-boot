@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.prometheus.enabled` `(true|false, default is true)`
 * `embedded.prometheus.reuseContainer` `(true|false, default is false)`

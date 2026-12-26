@@ -11,12 +11,12 @@ import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.containers.Network;
@@ -31,7 +31,7 @@ import static com.playtika.testcontainer.common.utils.ContainerUtils.configureCo
 import static com.playtika.testcontainer.pubsub.PubsubProperties.BEAN_NAME_EMBEDDED_GOOGLE_PUBSUB;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @ConditionalOnExpression("${embedded.containers.enabled:true}")
 @AutoConfigureAfter(DockerPresenceBootstrapConfiguration.class)
 @ConditionalOnProperty(name = "embedded.google.pubsub.enabled", matchIfMissing = true)
@@ -41,6 +41,20 @@ public class EmbeddedPubsubBootstrapConfiguration {
     private static final String GOOGLE_PUB_SUB_NETWORK_ALIAS = "googlepubsub.testcontainer.docker";
     public static final String BEAN_NAME_EMBEDDED_GOOGLE_PUBSUB_RESOURCES_GENERATOR = "embeddedGooglePubsubResourcesGenerator";
     public static final String BEAN_NAME_EMBEDDED_GOOGLE_PUBSUB_MANAGED_CHANNEL = "embeddedGooglePubsubManagedChannel";
+
+    // Set by EmbeddedPubsubEnvironmentPostProcessor when it pre-starts the container
+    // before the application context refreshes (see that class for why).
+    private static volatile PubSubEmulatorContainer preStartedPubsub;
+
+    static void setPreStartedPubsub(PubSubEmulatorContainer container) {
+        preStartedPubsub = container;
+    }
+
+    static PubSubEmulatorContainer takePreStartedPubsub() {
+        PubSubEmulatorContainer container = preStartedPubsub;
+        preStartedPubsub = null;
+        return container;
+    }
 
     @Bean
     @ConditionalOnToxiProxyEnabled(module = "google.pubsub")
@@ -66,13 +80,14 @@ public class EmbeddedPubsubBootstrapConfiguration {
                                           PubsubProperties properties,
                                           Optional<Network> network,
                                           ContainerStartupCoordinator startupCoordinator) {
-        PubSubEmulatorContainer pubsubContainer =
-                new PubSubEmulatorContainer(ContainerUtils.getDockerImageName(properties))
-                        .withNetworkAliases(GOOGLE_PUB_SUB_NETWORK_ALIAS);
+        PubSubEmulatorContainer preStarted = takePreStartedPubsub();
+        if (preStarted != null) {
+            // Created, started and registered in the environment by
+            // EmbeddedPubsubEnvironmentPostProcessor before context refresh.
+            return preStarted;
+        }
 
-        network.ifPresent(pubsubContainer::withNetwork);
-
-        PubSubEmulatorContainer configuredPubsub = (PubSubEmulatorContainer) configureCommons(pubsubContainer, properties, log);
+        PubSubEmulatorContainer configuredPubsub = createPubsubContainer(properties, network.orElse(null));
 
         startupCoordinator.schedule(() -> {
             ContainerUtils.startAndLogTime(configuredPubsub, log);
@@ -82,9 +97,21 @@ public class EmbeddedPubsubBootstrapConfiguration {
         return configuredPubsub;
     }
 
-    private void registerPubsubEnvironment(PubSubEmulatorContainer container,
-                                           ConfigurableEnvironment environment,
-                                           PubsubProperties properties) {
+    static PubSubEmulatorContainer createPubsubContainer(PubsubProperties properties, Network network) {
+        PubSubEmulatorContainer pubsubContainer =
+                new PubSubEmulatorContainer(ContainerUtils.getDockerImageName(properties))
+                        .withNetworkAliases(GOOGLE_PUB_SUB_NETWORK_ALIAS);
+
+        if (network != null) {
+            pubsubContainer.withNetwork(network);
+        }
+
+        return (PubSubEmulatorContainer) configureCommons(pubsubContainer, properties, log);
+    }
+
+    static void registerPubsubEnvironment(PubSubEmulatorContainer container,
+                                          ConfigurableEnvironment environment,
+                                          PubsubProperties properties) {
         LinkedHashMap<String, Object> map = new LinkedHashMap<>();
         map.put("embedded.google.pubsub.port", container.getMappedPort(properties.getPort()));
         map.put("embedded.google.pubsub.host", container.getHost());
