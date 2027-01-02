@@ -9,13 +9,13 @@ import com.playtika.testcontainer.toxiproxy.condition.ConditionalOnToxiProxyEnab
 import eu.rekawek.toxiproxy.ToxiproxyClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.containers.GenericContainer;
@@ -30,7 +30,7 @@ import static com.playtika.testcontainer.common.utils.ContainerUtils.configureCo
 import static com.playtika.testcontainer.mailhog.MailHogProperties.BEAN_NAME_EMBEDDED_MAILHOG;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @ConditionalOnExpression("${embedded.containers.enabled:true}")
 @AutoConfigureAfter(DockerPresenceBootstrapConfiguration.class)
 @ConditionalOnProperty(name = "embedded.mailhog.enabled", matchIfMissing = true)
@@ -39,6 +39,31 @@ public class EmbeddedMailHogBootstrapConfiguration {
 
     private static final String MAILHOG_NETWORK_ALIAS = "mailhog.testcontainer.docker";
 
+    // Set by EmbeddedMailHogEnvironmentPostProcessor when it pre-starts the container
+    // before the application context refreshes (see that class for why).
+    private static volatile GenericContainer<?> preStartedMailHog;
+    private static volatile ToxiproxyClientProxy preStartedProxy;
+
+    static void setPreStartedMailHog(GenericContainer<?> container) {
+        preStartedMailHog = container;
+    }
+
+    static GenericContainer<?> takePreStartedMailHog() {
+        GenericContainer<?> container = preStartedMailHog;
+        preStartedMailHog = null;
+        return container;
+    }
+
+    static void setPreStartedProxy(ToxiproxyClientProxy proxy) {
+        preStartedProxy = proxy;
+    }
+
+    static ToxiproxyClientProxy takePreStartedProxy() {
+        ToxiproxyClientProxy proxy = preStartedProxy;
+        preStartedProxy = null;
+        return proxy;
+    }
+
     @Bean
     @ConditionalOnToxiProxyEnabled(module = "mailhog")
     ToxiproxyClientProxy mailhogSmtpContainerProxy(ToxiproxyClient toxiproxyClient,
@@ -46,6 +71,10 @@ public class EmbeddedMailHogBootstrapConfiguration {
                                                     @Qualifier(BEAN_NAME_EMBEDDED_MAILHOG) GenericContainer<?> mailhogContainer,
                                                     MailHogProperties properties,
                                                     ConfigurableEnvironment environment) {
+        ToxiproxyClientProxy preStarted = takePreStartedProxy();
+        if (preStarted != null) {
+            return preStarted;
+        }
         ToxiproxyClientProxy proxy = ToxiproxyHelper.createProxy(
                 toxiproxyClient,
                 toxiproxyContainer,
@@ -64,14 +93,14 @@ public class EmbeddedMailHogBootstrapConfiguration {
                                        MailHogProperties properties,
                                        Optional<Network> network,
                                        ContainerStartupCoordinator startupCoordinator) {
-        GenericContainer<?> mailHog = new GenericContainer<>(ContainerUtils.getDockerImageName(properties))
-                .withExposedPorts(properties.getSmtpPort(), properties.getHttpPort())
-                .withNetworkAliases(MAILHOG_NETWORK_ALIAS)
-                .waitingFor(Wait.forListeningPort());
+        GenericContainer<?> preStarted = takePreStartedMailHog();
+        if (preStarted != null) {
+            // Created, started and registered in the environment by
+            // EmbeddedMailHogEnvironmentPostProcessor before context refresh.
+            return preStarted;
+        }
 
-        network.ifPresent(mailHog::withNetwork);
-
-        GenericContainer<?> configuredMailHog = configureCommons(mailHog, properties, log);
+        GenericContainer<?> configuredMailHog = createMailHogContainer(properties, network.orElse(null));
         startupCoordinator.schedule(() -> {
             ContainerUtils.startAndLogTime(configuredMailHog, log);
             registerMailHogEnvironment(configuredMailHog, environment, properties);
@@ -79,7 +108,20 @@ public class EmbeddedMailHogBootstrapConfiguration {
         return configuredMailHog;
     }
 
-    private void registerMailHogEnvironment(GenericContainer<?> mailHog, ConfigurableEnvironment environment, MailHogProperties properties) {
+    static GenericContainer<?> createMailHogContainer(MailHogProperties properties, Network network) {
+        GenericContainer<?> mailHog = new GenericContainer<>(ContainerUtils.getDockerImageName(properties))
+                .withExposedPorts(properties.getSmtpPort(), properties.getHttpPort())
+                .withNetworkAliases(MAILHOG_NETWORK_ALIAS)
+                .waitingFor(Wait.forListeningPort());
+
+        if (network != null) {
+            mailHog.withNetwork(network);
+        }
+
+        return configureCommons(mailHog, properties, log);
+    }
+
+    static void registerMailHogEnvironment(GenericContainer<?> mailHog, ConfigurableEnvironment environment, MailHogProperties properties) {
         Integer smtpMappedPort = mailHog.getMappedPort(properties.getSmtpPort());
         Integer httpMappedPort = mailHog.getMappedPort(properties.getHttpPort());
 

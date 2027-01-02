@@ -1,23 +1,23 @@
 package com.playtika.testcontainer.common.spring;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.testcontainers.containers.GenericContainer;
 
 /**
- * Every {@code EmbeddedXxxBootstrapConfiguration} runs in Spring Cloud's bootstrap phase - a
- * separate context that fully completes, adding its containers' connection properties to the
- * environment, before the main application context (where {@code DataSourceProperties} and
- * friends bind {@code spring.datasource.*} placeholders) is even built. Scheduled container
- * starts must therefore be flushed here too, at the end of the bootstrap phase, not only from
- * {@code EmbeddedContainersShutdownAutoConfiguration.allContainers()} - that one lives in the
- * main context and would flush too late for anything bound from the bootstrap environment.
+ * Safety net for scheduled container starts: forces creation of every
+ * {@link GenericContainer} bean and flushes {@link ContainerStartupCoordinator}, so that
+ * containers which nothing else eagerly initialized (e.g. {@code @Lazy} beans, or modules
+ * without a {@code *DependenciesAutoConfiguration}) are still started before the context
+ * finishes refreshing. The primary flush trigger is
+ * {@link EmbeddedContainersLifecycleBeanPostProcessor}; {@code flush()} is idempotent, so
+ * this bean is a no-op in the common case.
  */
-@Configuration
+@AutoConfiguration
 @AutoConfigureOrder(value = Ordered.LOWEST_PRECEDENCE)
 @ConditionalOnProperty(prefix = "embedded.containers", name = "enabled", matchIfMissing = true)
 public class ContainerStartupFlushConfiguration {

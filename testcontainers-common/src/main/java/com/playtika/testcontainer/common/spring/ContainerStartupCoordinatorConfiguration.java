@@ -1,11 +1,12 @@
 package com.playtika.testcontainer.common.spring;
 
 import com.playtika.testcontainer.common.properties.TestcontainersProperties;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 
 /**
@@ -15,7 +16,7 @@ import org.springframework.core.Ordered;
  * (e.g. {@code ApplicationContextRunner} tests that only load one module's bootstrap configuration
  * to check validation/wiring). This class has no such dependency.
  */
-@Configuration
+@AutoConfiguration
 @AutoConfigureOrder(value = Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(prefix = "embedded.containers", name = "enabled", matchIfMissing = true)
 @EnableConfigurationProperties(TestcontainersProperties.class)
@@ -24,5 +25,11 @@ public class ContainerStartupCoordinatorConfiguration {
     @Bean
     public ContainerStartupCoordinator containerStartupCoordinator(TestcontainersProperties properties) {
         return new ContainerStartupCoordinator(properties);
+    }
+
+    @Bean
+    static EmbeddedContainersLifecycleBeanPostProcessor embeddedContainersLifecycleBeanPostProcessor(
+            ConfigurableListableBeanFactory beanFactory) {
+        return new EmbeddedContainersLifecycleBeanPostProcessor(beanFactory);
     }
 }

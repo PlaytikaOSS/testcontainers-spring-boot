@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.artifactory.enabled` `(true|false, default is true)`
 * `embedded.artifactory.reuseContainer` `(true|false, default is false)`
@@ -34,7 +34,7 @@ Configure the database via `embedded.postgresql.*` properties:
 * `embedded.postgresql.networkAlias` `(default is 'postgresql.testcontainer.docker')`
 * `embedded.postgresql.dockerImage` `(default is 'postgres:18-alpine')`
 
-Example override in `bootstrap.properties`:
+Example override in `application.properties`:
 [source,properties]
 ----
 embedded.postgresql.user=artifactory

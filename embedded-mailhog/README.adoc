@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.mailhog.enabled` `(true|false, default is true)`
 * `embedded.mailhog.reuseContainer` `(true|false, default is false)`

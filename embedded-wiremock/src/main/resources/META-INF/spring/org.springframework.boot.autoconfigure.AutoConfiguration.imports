@@ -1,1 +1,2 @@
 com.playtika.testcontainers.wiremock.EmbeddedWiremockDependenciesAutoConfiguration
+com.playtika.testcontainers.wiremock.EmbeddedWiremockBootstrapConfiguration

@@ -10,12 +10,12 @@ import dasniko.testcontainers.keycloak.KeycloakContainer;
 import eu.rekawek.toxiproxy.ToxiproxyClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.io.Resource;
@@ -31,7 +31,7 @@ import static com.playtika.testcontainer.keycloak.KeycloakProperties.BEAN_NAME_E
 import static java.lang.String.format;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @ConditionalOnExpression("${embedded.containers.enabled:true}")
 @AutoConfigureAfter(DockerPresenceBootstrapConfiguration.class)
 @EnableConfigurationProperties(KeycloakProperties.class)
@@ -40,6 +40,20 @@ public class EmbeddedKeycloakBootstrapConfiguration {
 
     private static final String KEYCLOAK_NETWORK_ALIAS = "keycloak.testcontainer.docker";
     private static final int KEYCLOAK_INTERNAL_HTTP_PORT = 8080;
+
+    // Set by EmbeddedKeycloakEnvironmentPostProcessor when it pre-starts the container
+    // before the application context refreshes (see that class for why).
+    private static volatile KeycloakContainer preStartedKeycloak;
+
+    static void setPreStartedKeycloak(KeycloakContainer container) {
+        preStartedKeycloak = container;
+    }
+
+    static KeycloakContainer takePreStartedKeycloak() {
+        KeycloakContainer container = preStartedKeycloak;
+        preStartedKeycloak = null;
+        return container;
+    }
 
     @Bean
     @ConditionalOnToxiProxyEnabled(module = "keycloak")
@@ -66,22 +80,38 @@ public class EmbeddedKeycloakBootstrapConfiguration {
                                                ResourceLoader resourceLoader,
                                                Optional<Network> network,
                                                ContainerStartupCoordinator startupCoordinator) {
-        KeycloakContainer keycloak = new KeycloakContainer(ContainerUtils.getDockerImageName(properties).toString())
-                .withNetworkAliases(KEYCLOAK_NETWORK_ALIAS)
-                .withAdminUsername(properties.getAdminUser())
-                .withAdminPassword(properties.getAdminPassword());
+        KeycloakContainer preStarted = takePreStartedKeycloak();
+        if (preStarted != null) {
+            // Created, started and registered in the environment by
+            // EmbeddedKeycloakEnvironmentPostProcessor before context refresh.
+            return preStarted;
+        }
 
-        applyDbConfig(keycloak, properties);
-        applyImportFile(keycloak, properties, resourceLoader);
-
-        network.ifPresent(keycloak::withNetwork);
-
-        KeycloakContainer configuredKeycloak = (KeycloakContainer) configureCommons(keycloak, properties, log);
+        KeycloakContainer configuredKeycloak = createKeycloakContainer(properties, resourceLoader, network.orElse(null));
         startupCoordinator.schedule(() -> {
             ContainerUtils.startAndLogTime(configuredKeycloak, log);
             registerEnvironment(configuredKeycloak, environment, properties);
         });
         return configuredKeycloak;
+    }
+
+    static KeycloakContainer createKeycloakContainer(KeycloakProperties properties,
+                                                     ResourceLoader resourceLoader,
+                                                     Network network) {
+        EmbeddedKeycloakBootstrapConfiguration helper = new EmbeddedKeycloakBootstrapConfiguration();
+        KeycloakContainer keycloak = new KeycloakContainer(ContainerUtils.getDockerImageName(properties).toString())
+                .withNetworkAliases(KEYCLOAK_NETWORK_ALIAS)
+                .withAdminUsername(properties.getAdminUser())
+                .withAdminPassword(properties.getAdminPassword());
+
+        helper.applyDbConfig(keycloak, properties);
+        helper.applyImportFile(keycloak, properties, resourceLoader);
+
+        if (network != null) {
+            keycloak.withNetwork(network);
+        }
+
+        return (KeycloakContainer) configureCommons(keycloak, properties, log);
     }
 
     private void applyDbConfig(KeycloakContainer keycloak, KeycloakProperties properties) {
@@ -131,9 +161,9 @@ public class EmbeddedKeycloakBootstrapConfiguration {
         log.debug("Using import file: {}", resource.getFilename());
     }
 
-    private void registerEnvironment(KeycloakContainer keycloak,
-                                     ConfigurableEnvironment environment,
-                                     KeycloakProperties properties) {
+    static void registerEnvironment(KeycloakContainer keycloak,
+                                    ConfigurableEnvironment environment,
+                                    KeycloakProperties properties) {
         String host = keycloak.getHost();
         Integer httpPort = keycloak.getHttpPort();
         String authServerUrl = buildAuthServerUrl(keycloak, properties);
@@ -151,7 +181,7 @@ public class EmbeddedKeycloakBootstrapConfiguration {
         environment.getPropertySources().addFirst(propertySource);
     }
 
-    private String buildAuthServerUrl(KeycloakContainer keycloak, KeycloakProperties properties) {
+    private static String buildAuthServerUrl(KeycloakContainer keycloak, KeycloakProperties properties) {
         return format("http://%s:%d%s", keycloak.getHost(), keycloak.getHttpPort(), properties.getAuthBasePath());
     }
 

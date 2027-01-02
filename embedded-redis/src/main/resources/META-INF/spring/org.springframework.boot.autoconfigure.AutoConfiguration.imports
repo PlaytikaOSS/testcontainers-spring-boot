@@ -1,2 +1,3 @@
 com.playtika.testcontainer.redis.EmbeddedRedisTestOperationsAutoConfiguration
 com.playtika.testcontainer.redis.EmbeddedRedisDependenciesAutoConfiguration
+com.playtika.testcontainer.redis.EmbeddedRedisBootstrapConfiguration

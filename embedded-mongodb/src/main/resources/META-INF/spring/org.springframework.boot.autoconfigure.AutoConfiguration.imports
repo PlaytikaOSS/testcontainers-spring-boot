@@ -1,2 +1,3 @@
 com.playtika.testcontainer.mongodb.EmbeddedMongodbTestOperationsAutoConfiguration
 com.playtika.testcontainer.mongodb.EmbeddedMongodbDependenciesAutoConfiguration
+com.playtika.testcontainer.mongodb.EmbeddedMongodbBootstrapConfiguration

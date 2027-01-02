@@ -2,7 +2,6 @@ package com.playtika.testcontainer.influxdb;
 
 import io.restassured.RestAssured;
 import io.restassured.response.ExtractableResponse;
-import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +39,7 @@ class EmbeddedInfluxDBBootstrapConfigurationTest {
         ExtractableResponse response = given()
                 .get("/ping")
                 .then()
-                .statusCode(HttpStatus.SC_NO_CONTENT)
+                .statusCode(204)
                 .extract();
 
         assertThat(response.statusCode()).isEqualTo(204);

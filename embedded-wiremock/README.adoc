@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.wiremock.enabled` `(true|false, default is true)`
 * `embedded.wiremock.reuseContainer` `(true|false, default is false)`

@@ -1,1 +1,2 @@
 com.playtika.testcontainer.cockroach.EmbeddedCockroachDBDependenciesAutoConfiguration
+com.playtika.testcontainer.cockroach.EmbeddedCockroachDBBootstrapConfiguration

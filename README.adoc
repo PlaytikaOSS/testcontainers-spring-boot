@@ -47,29 +47,15 @@ Use this project when you want that auto-configuration. Use official Testcontain
 == How to use
 
 . https://docs.docker.com/install/[Install Docker] on your machine
-. Make sure you have https://spring.io/projects/spring-cloud/#getting-started[Spring Boot and Spring Cloud] in the classpath of your tests.
-If needed, https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-bootstrap[pick a version].
 +
-.pom.xml
-[source,xml]
-----
-<project>
-...
-      <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-bootstrap</artifactId>
-            <!-- https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-bootstrap -->
-            <version>[pick version]</version>
-        </dependency>
-...
-</project>
-----
-+
-NOTE: `testcontainers-spring-boot` project migrated to Spring Boot 2.4 in 2.0.0 version.
-Please note, that in order to use this project with Spring Boot 2.4, you need to use `spring-cloud-starter-bootstrap` dependency.
-For earlier Spring Boot (prior to 2.4) users -- you need to use `spring-cloud-starter` dependency instead.
+NOTE: Since version 5.0.0, Spring Cloud Bootstrap is no longer used or required.
+`spring-cloud-starter-bootstrap` does not need to be on the classpath, and the properties
+previously placed in `bootstrap.properties`/`bootstrap.yml` must now live in
+`application.properties`/`application.yml` (including profile-specific files such as
+`application-test.yml`).
 
-. If you do not use Spring Cloud - make it work for tests only:
+. Make sure you have Spring Boot in the classpath of your tests (usually it is already there
+via your application):
 +
 .pom.xml
 [source,xml]
@@ -81,17 +67,12 @@ For earlier Spring Boot (prior to 2.4) users -- you need to use `spring-cloud-st
             <artifactId>spring-boot-starter</artifactId>
             <!-- https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter -->
             <version>[pick version]</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-bootstrap</artifactId>
-            <!-- https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-bootstrap -->
-            <version>[pick version]</version>
             <scope>test</scope>
         </dependency>
 ...
 </project>
 ----
++
 
 . Add data service library:
 +
@@ -121,7 +102,7 @@ Example:
 spring.kafka.bootstrap-servers=${embedded.kafka.brokerList}
 ----
 +
-./src/test/resources/bootstrap.properties
+./src/test/resources/application.properties
 [source,properties]
 ----
 embedded.kafka.topicsToCreate=some_topic
@@ -165,7 +146,7 @@ these already wait correctly). To flush explicitly, inject `ConfigurableEnvironm
 
 === Disable all embedded containers
 
-./src/test/resources/bootstrap.properties
+./src/test/resources/application.properties
 [source,properties]
 ----
 embedded.containers.enabled=true #default is true

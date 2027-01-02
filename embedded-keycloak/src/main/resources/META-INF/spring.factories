@@ -1,2 +1,2 @@
-org.springframework.cloud.bootstrap.BootstrapConfiguration=\
-  com.playtika.testcontainer.keycloak.EmbeddedKeycloakBootstrapConfiguration
+org.springframework.boot.EnvironmentPostProcessor=\
+com.playtika.testcontainer.keycloak.EmbeddedKeycloakEnvironmentPostProcessor

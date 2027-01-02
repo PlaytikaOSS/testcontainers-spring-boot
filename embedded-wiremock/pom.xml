@@ -14,7 +14,7 @@
     <artifactId>embedded-wiremock</artifactId>
 
     <properties>
-        <wiremock.version>3.13.2</wiremock.version>
+        <wiremock.version>3.13.3</wiremock.version>
         <wiremock-testcontainers-module.version>1.0-alpha-15</wiremock-testcontainers-module.version>
     </properties>
 

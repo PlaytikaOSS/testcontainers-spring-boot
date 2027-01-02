@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.redis.enabled` `(true|false, default is true)`
 * `embedded.redis.reuseContainer` `(true|false, default is false)`

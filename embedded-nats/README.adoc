@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.nats.enabled` `(true|false, default is true)`
 * `embedded.nats.reuseContainer` `(true|false, default is false)`
@@ -51,7 +51,7 @@ You can also create client pointed at ToxiProxy TCP proxy:
 . Provide properties:
 +
 --
-.`src/test/resources/bootstrap.properties`
+.`src/test/resources/application.properties`
 [source,properties]
 ----
 embedded.toxiproxy.proxies.nats.enabled=true

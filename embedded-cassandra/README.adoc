@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.cassandra.enabled` `(true|false, default is true)`
 * `embedded.cassandra.reuseContainer` `(true|false, default is false)`

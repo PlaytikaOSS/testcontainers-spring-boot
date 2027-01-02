@@ -22,7 +22,7 @@ class ContainerStartupConfigurationTest {
             .withPropertyValues("embedded.containers.parallelStartup=true");
 
     @Test
-    void shouldFlushLazyContainerStartupBeforeBootstrapContextCompletes() {
+    void shouldFlushLazyContainerStartupBeforeContextCompletes() {
         contextRunner.withUserConfiguration(ScheduledContainerConfiguration.class).run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context.getEnvironment().getProperty("test.container.endpoint"))

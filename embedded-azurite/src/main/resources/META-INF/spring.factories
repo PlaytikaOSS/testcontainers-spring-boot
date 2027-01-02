@@ -1,2 +1,2 @@
-org.springframework.cloud.bootstrap.BootstrapConfiguration=\
-  com.playtika.testcontainer.azurite.EmbeddedAzuriteBootstrapConfiguration
+org.springframework.boot.EnvironmentPostProcessor=\
+com.playtika.testcontainer.azurite.EmbeddedAzuriteEnvironmentPostProcessor

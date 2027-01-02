@@ -2,14 +2,14 @@ package com.playtika.testcontainer.bootstrap;
 
 import com.playtika.testcontainer.common.checks.PositiveCommandWaitStrategy;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @AutoConfigureOrder
 public class EmbeddedContainersBootstrapConfiguration {
 

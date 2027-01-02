@@ -1,2 +1,2 @@
-org.springframework.cloud.bootstrap.BootstrapConfiguration=\
-com.playtika.testcontainer.pubsub.EmbeddedPubsubBootstrapConfiguration
+org.springframework.boot.EnvironmentPostProcessor=\
+com.playtika.testcontainer.pubsub.EmbeddedPubsubEnvironmentPostProcessor

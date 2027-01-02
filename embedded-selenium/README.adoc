@@ -12,7 +12,7 @@
 </dependency>
 ----
 
-==== Consumes (via `bootstrap.properties`)
+==== Consumes (via `application.properties`)
 
 * `embedded.selenium.enabled` `(true|false, default is true)`
 * `embedded.selenium.docker-image` `(Docker image, e.g. "selenium/standalone-chrome:4.x.x")`
